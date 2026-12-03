@@ -1,0 +1,61 @@
+name: "New trigger / condition / action request"
+description: "Ask for a new WHEN / IF / THEN building block. The structured fields let it be added as a catalog entry quickly."
+title: "[catalog] <short name of what you want>"
+labels: ["backlog", "catalog-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Recipes' catalog is data-driven, so most additions are a small JSON entry.
+        The more of this you fill in, the faster it can be added.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of building block is this?
+      options:
+        - Trigger (a WHEN - something that starts a recipe)
+        - Condition (an IF - something that must be true)
+        - Action (a THEN - something the recipe does)
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Friendly name
+      description: How it should read in the dropdown, e.g. "When the outdoor temperature drops below X".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do?
+      description: Describe the behavior in plain English, with an example.
+    validations:
+      required: true
+  - type: dropdown
+    id: primitive
+    attributes:
+      label: Which primitive could power it? (best guess is fine)
+      description: Most new blocks map onto one of these that the engine already runs.
+      options:
+        - "Webhook (something calls a URL)"
+        - "MQTT (a message on a topic)"
+        - "HTTP poll (fetch a URL/JSON and compare) - planned"
+        - "FPP state (sequence/playlist/idle)"
+        - "Time / schedule / sun"
+        - "An FPP command/preset"
+        - "A notification or outbound webhook/MQTT"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: payload
+    attributes:
+      label: Example data / URL / topic / payload (if you have one)
+      description: e.g. the webhook payload your device sends, the MQTT topic + value, or the JSON a URL returns.
+      render: text
+  - type: input
+    id: device
+    attributes:
+      label: Device or service this is for (if any)
+      description: e.g. "Govee H5179 thermometer", "a specific weather API", "my Shelly button".

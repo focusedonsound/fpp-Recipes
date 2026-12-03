@@ -1,0 +1,17 @@
+# Plugin runtime state (never committed)
+state/
+plugindata/
+*.pid
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editor / OS cruft
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

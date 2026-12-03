@@ -1,0 +1,63 @@
+{
+  "repoName": "fpp-Recipes",
+  "name": "Recipes",
+  "author": "Nick Scilingo",
+  "description": "If-this-then-that automations for your light show, in plain English. Build a Recipe from dropdowns - WHEN something happens, (optionally) IF a condition is true, THEN do something - and the always-on engine runs it for you. Triggers include sequence/playlist start & stop, FPP going idle, time of day & sunset/sunrise, an inbound webhook, or an MQTT message; actions include running any FPP Command or Preset, waiting, sending a notification to your phone, calling a webhook, or publishing MQTT. Almost any smart device in your yard or house - a button, a motion sensor, your phone, even your voice - can trigger the show through a simple webhook or MQTT, with no Home Assistant required, and Recipes can also publish itself to Alexa and Google Home (via local Hue-bridge emulation) so you can run a recipe by voice. Start from the built-in recipe gallery, or build your own. Free and runs entirely on your show network. Recipes is the friendly, no-wiring sibling to canvas/PLC-style logic plugins.",
+  "homeURL": "https://github.com/focusedonsound/fpp-Recipes",
+  "srcURL": "https://github.com/focusedonsound/fpp-Recipes.git",
+  "bugURL": "https://github.com/focusedonsound/fpp-Recipes/issues",
+  "iconURL": "https://raw.githubusercontent.com/focusedonsound/fpp-Recipes/master/icon.png",
+  "allowUpdates": 1,
+  "releaseNotesStyle": "gitRelease",
+  "minMemoryMB": 256,
+  "minCpuCores": 1,
+  "privacy": {
+    "summary": "Recipes runs entirely on your show network. It watches local FPP state and (if you set them up) listens for inbound webhooks and MQTT, then runs the actions you configure. It opens no outbound connection on its own; it only reaches out when a recipe's action tells it to (a webhook you specify, your MQTT broker, or a notification service you configure).",
+    "sends": [
+      {
+        "to": "Only the destinations YOU put in a recipe action: a webhook URL you enter, your own MQTT broker, or a notification service (ntfy/Pushover) you configure.",
+        "what": "Only the request/message/notification text your recipe's action specifies.",
+        "why": "to perform the 'THEN do' action you configured",
+        "alwaysOn": false
+      }
+    ],
+    "collects": [
+      {
+        "what": "Your recipes, settings, and per-recipe run state (last-fired time, counters, cooldowns).",
+        "about": "operator",
+        "keptDays": null,
+        "canDelete": true,
+        "where": "plugindata/fpp-Recipes/ (config.json, state.json)"
+      }
+    ],
+    "sensors": [],
+    "remoteAccess": "lan",
+    "systemChanges": [
+      { "kind": "service", "what": "A background engine service (fpp-recipes.service) that polls local FPP status, runs the scheduler, and - only if you enable them - listens for inbound webhooks/MQTT and advertises a local emulated Hue bridge for Alexa/Google voice control. All on your LAN; no inbound port is opened to the internet." }
+    ],
+    "closedCode": false,
+    "other": "The engine binds an HTTP API and (optional) inbound webhook listener to your local network so your own UI, devices, and smart-home hubs can reach it; keep the plugin on your private show network. Inbound webhook URLs are unguessable per-recipe ids. The optional emulated Hue bridge responds to Alexa/Google local device discovery (SSDP) so published recipes appear as voice-controllable 'lights'; this is LAN-only and uses no cloud account. Recipes never contacts any Recipes-operated server; there is no hosted relay. Uninstalling leaves plugindata/fpp-Recipes/ in place so reinstalling keeps your recipes."
+  },
+  "versions": [
+    {
+      "minFPPVersion": "9.0",
+      "maxFPPVersion": "9.99",
+      "branch": "master",
+      "sha": "",
+      "platforms": [ "Raspberry Pi", "BeagleBone Black", "BeagleBone 64", "Armbian", "Debian", "Ubuntu" ],
+      "dependencies": {
+        "packages": ["curl", "jq", "python3"]
+      }
+    },
+    {
+      "minFPPVersion": "10.0",
+      "maxFPPVersion": "0",
+      "branch": "master",
+      "sha": "",
+      "platforms": [ "Raspberry Pi", "BeagleBone Black", "BeagleBone 64", "Armbian", "Debian", "Ubuntu" ],
+      "dependencies": {
+        "packages": ["curl", "jq", "python3"]
+      }
+    }
+  ]
+}

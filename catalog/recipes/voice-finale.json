@@ -1,0 +1,21 @@
+{
+  "id": "gallery-voice-finale",
+  "name": "\"Alexa, turn on the finale\"",
+  "description": "Publishes to Alexa/Google so you can launch your finale playlist by voice. BETA - needs the Hue bridge turned on in Settings.",
+  "enabled": true,
+  "cooldownSec": 0,
+  "triggers": [
+    { "type": "voice", "params": {} }
+  ],
+  "conditions": [],
+  "actions": [
+    { "type": "fpp_command", "params": { "command": "Start Playlist", "args": ["Finale", "false"], "multisync": true } }
+  ],
+  "exposeVoice": {
+    "enabled": true,
+    "name": "Finale",
+    "offActions": [
+      { "type": "fpp_command", "params": { "command": "Stop Gracefully", "args": [], "multisync": true } }
+    ]
+  }
+}

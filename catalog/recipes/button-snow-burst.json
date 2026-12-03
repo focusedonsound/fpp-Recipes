@@ -1,0 +1,19 @@
+{
+  "id": "gallery-button-snow-burst",
+  "name": "Button by the mailbox -> snow machine for 10 seconds",
+  "description": "A smart button (via webhook) fires a relay on GPIO 17 for ten seconds. Great first 'device around the house' recipe.",
+  "enabled": true,
+  "cooldownSec": 30,
+  "triggers": [
+    { "type": "webhook", "params": {} }
+  ],
+  "conditions": [
+    { "type": "after_dark", "params": {} }
+  ],
+  "actions": [
+    { "type": "fpp_command", "params": { "command": "GPIO", "args": ["17", "1"], "multisync": false } },
+    { "type": "wait", "params": { "ms": 10000 } },
+    { "type": "fpp_command", "params": { "command": "GPIO", "args": ["17", "0"], "multisync": false } }
+  ],
+  "exposeVoice": { "enabled": false, "name": "", "offActions": [] }
+}

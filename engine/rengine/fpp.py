@@ -1,0 +1,92 @@
+"""Thin client for the local FPP REST API.
+
+Everything Recipes needs from FPP goes through here: reading what the player is
+doing (for Level-A triggers) and running commands/presets (for actions). Same
+endpoints efl-logic-io and CrowdPlay use, so this is well-trodden ground.
+"""
+import json
+import urllib.request
+import urllib.parse
+
+FPP_BASE = "http://127.0.0.1"   # FPP's own web UI/API on the same box
+
+
+def _get(path, timeout=2):
+    url = FPP_BASE + path
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def _post(path, body, timeout=5):
+    data = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(
+        FPP_BASE + path, data=data,
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read().decode("utf-8", "replace")
+        try:
+            return json.loads(raw)
+        except Exception:
+            return {"raw": raw, "status": r.status}
+
+
+def status():
+    """Return a small normalized snapshot of what FPP is doing right now.
+
+    { 'status': 'playing'|'idle'|'paused'|'stopped'|'unknown',
+      'playlist': '<name or empty>',
+      'sequence': '<current .fseq name or empty>' }
+    """
+    try:
+        st = _get("/api/fppd/status")
+    except Exception:
+        return {"status": "unknown", "playlist": "", "sequence": ""}
+
+    name = (st.get("status_name") or st.get("status") or "unknown")
+    name = str(name).lower()
+    pl = st.get("current_playlist") or {}
+    playlist = (pl.get("playlist") if isinstance(pl, dict) else str(pl)) or ""
+    sequence = st.get("current_sequence") or ""
+    return {"status": name, "playlist": playlist.strip(), "sequence": sequence.strip()}
+
+
+def list_commands():
+    """The full list of FPP commands (names + arg specs) for the UI dropdowns."""
+    try:
+        return _get("/api/commands", timeout=4)
+    except Exception:
+        return []
+
+
+def list_playlists():
+    try:
+        return _get("/api/playlists", timeout=4)
+    except Exception:
+        return []
+
+
+def list_presets():
+    try:
+        return _get("/api/configfile/commandPresets.json", timeout=4)
+    except Exception:
+        return {}
+
+
+def settings():
+    try:
+        return _get("/api/settings", timeout=4)
+    except Exception:
+        return {}
+
+
+def run_command(command, args=None, multisync=False, hosts=""):
+    """Run any named FPP command. This is the workhorse action - it covers
+    Start/Stop Playlist, Volume, GPIO, overlays, and everything else FPP knows."""
+    body = {
+        "command": command,
+        "args": args or [],
+        "multisyncCommand": bool(multisync),
+        "multisyncHosts": hosts or "",
+    }
+    return _post("/api/command", body)

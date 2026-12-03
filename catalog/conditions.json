@@ -1,0 +1,52 @@
+[
+  {
+    "type": "time_window",
+    "label": "Only during a time window",
+    "group": "Time",
+    "icon": "clock",
+    "help": "The recipe only runs if the current time is inside this window. Works overnight too (e.g. 17:00 to 23:30, or 22:00 to 06:00).",
+    "params": [
+      { "key": "start", "label": "From", "type": "time", "default": "17:00" },
+      { "key": "end", "label": "Until", "type": "time", "default": "23:00" }
+    ]
+  },
+  {
+    "type": "day_of_week",
+    "label": "Only on certain days",
+    "group": "Time",
+    "icon": "calendar",
+    "help": "The recipe only runs on the days you pick.",
+    "params": [
+      { "key": "days", "label": "Days", "type": "days", "default": [] }
+    ]
+  },
+  {
+    "type": "date_range",
+    "label": "Only during a date range (the season)",
+    "group": "Time",
+    "icon": "calendar",
+    "help": "The recipe only runs between these dates each year. Wraps across New Year if needed (e.g. 12-01 to 01-06).",
+    "params": [
+      { "key": "start", "label": "From (MM-DD)", "type": "text", "default": "12-01" },
+      { "key": "end", "label": "Until (MM-DD)", "type": "text", "default": "12-26" }
+    ]
+  },
+  {
+    "type": "after_dark",
+    "label": "Only after dark",
+    "group": "Time",
+    "icon": "moon",
+    "help": "The recipe only runs between sunset and sunrise (uses your FPP location).",
+    "params": []
+  },
+  {
+    "type": "playlist_running",
+    "label": "Only while a playlist is running",
+    "group": "Your show",
+    "icon": "list",
+    "help": "The recipe only runs if a playlist is currently playing. Leave the name blank to mean 'any playlist'.",
+    "params": [
+      { "key": "name", "label": "Playlist name contains (blank = any)", "type": "text", "default": "" }
+    ]
+  }
+]

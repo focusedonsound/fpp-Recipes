@@ -1,0 +1,17 @@
+{
+  "id": "gallery-turn-off-late",
+  "name": "Turn the show off at midnight",
+  "description": "Stops everything at a set time each night, only during the season.",
+  "enabled": true,
+  "cooldownSec": 0,
+  "triggers": [
+    { "type": "schedule", "params": { "sun": "none", "time": "00:00", "offsetMin": 0, "days": [] } }
+  ],
+  "conditions": [
+    { "type": "date_range", "params": { "start": "11-25", "end": "01-02" } }
+  ],
+  "actions": [
+    { "type": "fpp_command", "params": { "command": "Stop Now", "args": [], "multisync": true } }
+  ],
+  "exposeVoice": { "enabled": false, "name": "", "offActions": [] }
+}

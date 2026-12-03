@@ -1,0 +1,17 @@
+[Unit]
+Description=fpp-Recipes engine (if-this-then-that automations for FPP)
+After=network-online.target fppd.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fpp
+Group=fpp
+ExecStart=/usr/bin/python3 /home/fpp/media/plugins/fpp-Recipes/engine/recipes_engine.py
+Restart=on-failure
+RestartSec=5
+# SSDP (Hue emulation) needs to receive multicast on UDP 1900; harmless if unused.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

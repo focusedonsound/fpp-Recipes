@@ -1,0 +1,75 @@
+[
+  {
+    "type": "fpp_command",
+    "label": "Run an FPP command",
+    "group": "Your show",
+    "icon": "play",
+    "help": "Runs any FPP command - Start/Stop Playlist, Volume, GPIO, overlay effects, and everything else FPP knows. Pick the command, then fill in its arguments.",
+    "params": [
+      { "key": "command", "label": "FPP command", "type": "fppcommand", "default": "" },
+      { "key": "args", "label": "Arguments", "type": "args", "default": [] },
+      { "key": "multisync", "label": "Send to all players (multisync)", "type": "checkbox", "default": false }
+    ]
+  },
+  {
+    "type": "fpp_command_preset",
+    "label": "Run an FPP Command Preset",
+    "group": "Your show",
+    "icon": "play",
+    "beta": true,
+    "help": "Runs one of your saved FPP Command Presets by name. BETA - if a preset doesn't run, use 'Run an FPP command' instead; see docs/BUILD_STATUS.md.",
+    "params": [
+      { "key": "name", "label": "Preset name", "type": "text", "default": "" }
+    ]
+  },
+  {
+    "type": "wait",
+    "label": "Wait",
+    "group": "Flow",
+    "icon": "clock",
+    "help": "Pauses before the next action - lets you build a little sequence (fog on, wait 3 seconds, fog off).",
+    "params": [
+      { "key": "ms", "label": "Milliseconds", "type": "number", "default": 1000 }
+    ]
+  },
+  {
+    "type": "notify",
+    "label": "Send a notification to my phone",
+    "group": "Notify",
+    "icon": "bell",
+    "help": "Sends a push notification. ntfy is free with no account (just pick a topic name). Pushover needs a token/user. Configure defaults in Settings.",
+    "params": [
+      { "key": "service", "label": "Service", "type": "select", "default": "ntfy",
+        "options": [ { "v": "ntfy", "t": "ntfy (free)" }, { "v": "pushover", "t": "Pushover" } ] },
+      { "key": "title", "label": "Title", "type": "text", "default": "Recipes" },
+      { "key": "message", "label": "Message", "type": "text", "default": "" },
+      { "key": "topic", "label": "ntfy topic (overrides Settings)", "type": "text", "default": "" }
+    ]
+  },
+  {
+    "type": "webhook_out",
+    "label": "Call a webhook (notify anything)",
+    "group": "Smart home & web",
+    "icon": "link",
+    "help": "Sends an HTTP request to any URL - a Discord webhook, another app, a smart-home hub. Can post plain text or JSON.",
+    "params": [
+      { "key": "url", "label": "URL", "type": "text", "default": "" },
+      { "key": "method", "label": "Method", "type": "select", "default": "POST",
+        "options": [ { "v": "POST", "t": "POST" }, { "v": "GET", "t": "GET" }, { "v": "PUT", "t": "PUT" } ] },
+      { "key": "json", "label": "Send body as JSON", "type": "checkbox", "default": false },
+      { "key": "body", "label": "Body (text or JSON)", "type": "textarea", "default": "" }
+    ]
+  },
+  {
+    "type": "mqtt_out",
+    "label": "Publish an MQTT message",
+    "group": "Smart home & web",
+    "icon": "broadcast",
+    "help": "Publishes to your MQTT broker to control other devices or talk to Home Assistant. Requires MQTT turned on in Settings. A topic without a '/' is published under your base topic.",
+    "params": [
+      { "key": "topic", "label": "Topic", "type": "text", "default": "" },
+      { "key": "payload", "label": "Payload", "type": "text", "default": "" },
+      { "key": "retain", "label": "Retain", "type": "checkbox", "default": false }
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Recipe sharing / show-and-tell"
+    url: https://github.com/focusedonsound/fpp-Recipes/discussions
+    about: "Share a cool recipe or ask how to build one."

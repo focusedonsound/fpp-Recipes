@@ -1,0 +1,81 @@
+[
+  {
+    "type": "fpp_sequence",
+    "label": "A sequence starts or stops",
+    "group": "Your show",
+    "icon": "music",
+    "help": "Fires when a sequence (song) begins or ends. Leave the name blank to match any sequence, or type part of a name to match just that one.",
+    "params": [
+      { "key": "name", "label": "Sequence name contains (blank = any)", "type": "text", "default": "" },
+      { "key": "edge", "label": "When it", "type": "select", "default": "start",
+        "options": [ { "v": "start", "t": "starts" }, { "v": "stop", "t": "stops" } ] }
+    ]
+  },
+  {
+    "type": "fpp_playlist",
+    "label": "A playlist starts or stops",
+    "group": "Your show",
+    "icon": "list",
+    "help": "Fires when a playlist begins or ends. Leave the name blank to match any playlist.",
+    "params": [
+      { "key": "name", "label": "Playlist name contains (blank = any)", "type": "text", "default": "" },
+      { "key": "edge", "label": "When it", "type": "select", "default": "start",
+        "options": [ { "v": "start", "t": "starts" }, { "v": "stop", "t": "stops" } ] }
+    ]
+  },
+  {
+    "type": "fpp_idle",
+    "label": "The show goes idle (or starts up)",
+    "group": "Your show",
+    "icon": "power",
+    "help": "Fires when FPP stops playing everything (becomes idle), or when it starts playing after being idle.",
+    "params": [
+      { "key": "edge", "label": "When the show", "type": "select", "default": "becomes_idle",
+        "options": [ { "v": "becomes_idle", "t": "goes idle" }, { "v": "becomes_active", "t": "starts playing" } ] }
+    ]
+  },
+  {
+    "type": "schedule",
+    "label": "At a time of day (or sunset/sunrise)",
+    "group": "Time",
+    "icon": "clock",
+    "help": "Fires once at a clock time, or relative to sunset/sunrise, on the days you choose. Sunset/sunrise use your FPP location.",
+    "params": [
+      { "key": "sun", "label": "Base time on", "type": "select", "default": "none",
+        "options": [ { "v": "none", "t": "a clock time" }, { "v": "sunset", "t": "sunset" }, { "v": "sunrise", "t": "sunrise" } ] },
+      { "key": "time", "label": "Clock time (if 'a clock time')", "type": "time", "default": "17:00", "showIf": { "sun": "none" } },
+      { "key": "offsetMin", "label": "Offset minutes (for sunset/sunrise, +/-)", "type": "number", "default": 0 },
+      { "key": "days", "label": "On these days", "type": "days", "default": [] }
+    ]
+  },
+  {
+    "type": "webhook",
+    "label": "A webhook is called (any device / IFTTT / app)",
+    "group": "Smart home & web",
+    "icon": "link",
+    "help": "Recipes gives this recipe its own private URL. Anything that can call a URL - a smart button, IFTTT, a phone shortcut, another app - fires the recipe by hitting that URL. The URL is shown on the recipe after you save it.",
+    "params": []
+  },
+  {
+    "type": "mqtt",
+    "label": "An MQTT message arrives",
+    "group": "Smart home & web",
+    "icon": "broadcast",
+    "help": "Fires on a message from your MQTT broker. Great for local smart devices (Shelly, Tasmota, ESPHome, Zigbee2MQTT). Requires MQTT turned on in Settings. Topic supports + and # wildcards.",
+    "params": [
+      { "key": "topic", "label": "Topic (e.g. shellies/button1/action)", "type": "text", "default": "" },
+      { "key": "op", "label": "Payload test", "type": "select", "default": "any",
+        "options": [ { "v": "any", "t": "any message" }, { "v": "eq", "t": "equals" }, { "v": "contains", "t": "contains" },
+                     { "v": "gt", "t": "greater than" }, { "v": "lt", "t": "less than" } ] },
+      { "key": "value", "label": "Value to compare (if not 'any message')", "type": "text", "default": "" }
+    ]
+  },
+  {
+    "type": "voice",
+    "label": "Alexa / Google turns this recipe ON",
+    "group": "Smart home & web",
+    "icon": "mic",
+    "help": "Publish this recipe to Alexa/Google (see 'Expose to voice' on the recipe) and it appears as a smart light. Saying \"Alexa, turn on <name>\" fires it. BETA - see the manual for device discovery notes.",
+    "params": []
+  }
+]

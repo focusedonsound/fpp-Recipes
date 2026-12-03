@@ -1,0 +1,59 @@
+[
+  {
+    "id": "smart_button",
+    "label": "A smart button (Flic, Shelly, Amazon, Zigbee)",
+    "tier": 1,
+    "icon": "button",
+    "triggerType": "webhook",
+    "summary": "A ~$15 button press fires your show. The most reliable 'device around the house'.",
+    "steps": [
+      "Add this recipe and save it - Recipes shows a private webhook URL.",
+      "In your button's app (Flic, Shelly, SmartThings, etc.), add an action for a button press.",
+      "Choose 'send a web request' / 'webhook / HTTP request' and paste the URL. Method GET or POST.",
+      "Press the button once to test - the recipe should fire."
+    ]
+  },
+  {
+    "id": "phone_nfc",
+    "label": "Your phone (tap, shortcut, or NFC tag)",
+    "tier": 1,
+    "icon": "phone",
+    "triggerType": "webhook",
+    "summary": "Tap a phone shortcut or an NFC sticker by the door to trigger the show.",
+    "steps": [
+      "Add this recipe and save it to get the webhook URL.",
+      "iPhone: Shortcuts app -> new shortcut -> 'Get Contents of URL' -> paste the URL. Optionally attach it to an NFC tag via an Automation.",
+      "Android: Tasker or an NFC-tag app -> HTTP Request action -> paste the URL.",
+      "Run the shortcut / tap the tag to test."
+    ]
+  },
+  {
+    "id": "local_mqtt",
+    "label": "A local MQTT sensor (Shelly, Tasmota, ESPHome, Zigbee2MQTT)",
+    "tier": 1,
+    "icon": "broadcast",
+    "triggerType": "mqtt",
+    "summary": "Fully local, no cloud or account. A motion/contact/button device publishes MQTT; Recipes listens.",
+    "steps": [
+      "Turn on MQTT in Recipes Settings and enter your broker's address.",
+      "Find the topic your device publishes (e.g. shellies/motion1/sensor/motion).",
+      "Add this recipe with an 'MQTT message' trigger and paste the topic; set the payload test if needed.",
+      "Trigger the device to test."
+    ]
+  },
+  {
+    "id": "voice_assistant",
+    "label": "Alexa / Google voice",
+    "tier": 1,
+    "icon": "mic",
+    "triggerType": "voice",
+    "beta": true,
+    "summary": "Say \"Alexa, turn on <name>\" to run the recipe. Uses local Hue-bridge emulation; no cloud account. BETA - discovery depends on your device.",
+    "steps": [
+      "Turn on 'Emulate Hue bridge' in Recipes Settings (BETA).",
+      "On the recipe, enable 'Expose to voice' and give it a spoken name.",
+      "In the Alexa/Google app, run 'discover devices'.",
+      "Say \"Alexa, turn on <name>\". Define 'off actions' on the recipe if you want \"turn off\" to do something."
+    ]
+  }
+]

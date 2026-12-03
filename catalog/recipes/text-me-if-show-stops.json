@@ -1,0 +1,17 @@
+{
+  "id": "gallery-text-me-if-show-stops",
+  "name": "Text me if the show stops during show hours",
+  "description": "If FPP goes idle between 5pm and 10pm, send a phone notification so you know something's wrong.",
+  "enabled": true,
+  "cooldownSec": 300,
+  "triggers": [
+    { "type": "fpp_idle", "params": { "edge": "becomes_idle" } }
+  ],
+  "conditions": [
+    { "type": "time_window", "params": { "start": "17:00", "end": "22:00" } }
+  ],
+  "actions": [
+    { "type": "notify", "params": { "service": "ntfy", "title": "Light show", "message": "The show just went idle during show hours - check it.", "topic": "" } }
+  ],
+  "exposeVoice": { "enabled": false, "name": "", "offActions": [] }
+}
