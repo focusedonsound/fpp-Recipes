@@ -92,7 +92,8 @@ if (is_file($root . '/VERSION')) {
 /* Overlays / modal */
 #rcpWrap .ov{position:fixed;inset:0;background:rgba(8,18,26,.55);display:none;align-items:flex-start;justify-content:center;z-index:9999;overflow:auto;padding:24px;backdrop-filter:blur(2px)}
 #rcpWrap .ov.show{display:flex}
-#rcpWrap .modal{background:#fff;border-radius:20px;max-width:720px;width:100%;padding:22px;margin:auto;box-shadow:0 28px 70px rgba(8,18,26,.5)}
+/* display/position forced: FPP's framework defines a global .modal (display:none) we must beat. */
+#rcpWrap .modal{display:block !important;position:static !important;opacity:1 !important;transform:none !important;background:#fff;border-radius:20px;max-width:720px;width:100%;padding:22px;margin:auto;box-shadow:0 28px 70px rgba(8,18,26,.5)}
 
 #rcpWrap .hookurl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#ecfbfd;border:1px solid #bfeef3;color:#0b6b78 !important;border-radius:9px;padding:7px 10px;word-break:break-all}
 #rcpWrap .steps{margin:6px 0 0;padding-left:20px}
@@ -407,8 +408,18 @@ if (is_file($root . '/VERSION')) {
     f.appendChild(el('<h3 style="margin:0 0 4px">General</h3>'));
     const scan=num(s.scanMs); addF('Scan interval (ms) - how often FPP state is checked',scan);
     f.appendChild(el('<div class="muted" style="font-size:12px;margin-top:4px">API + webhook port: <b>'+(s.apiPort||8941)+'</b> (change in config.json)</div>'));
-    const lat=txt(s.location&&s.location.lat,'auto from FPP'); const lon=txt(s.location&&s.location.lon,'auto from FPP');
-    addF('Latitude (for sunset/sunrise)',lat); addF('Longitude',lon);
+    const fppLoc=(STATUS&&STATUS.fppLocation)||{};
+    const curLoc=s.location||{}; const autoLoc=(curLoc.lat==null||curLoc.lon==null);
+    f.appendChild(el('<h3 style="margin:16px 0 4px">Location <span class="muted" style="font-weight:600;font-size:12px">(for sunset/sunrise triggers)</span></h3>'));
+    f.appendChild(el('<div class="muted" style="font-size:12px;margin-bottom:6px">FPP\'s saved location: <b>'+(fppLoc.lat!=null?esc(fppLoc.lat)+', '+esc(fppLoc.lon):'not set in FPP')+'</b> &middot; <span>Status &rarr; FPP Settings &rarr; Localization</span></div>'));
+    const locAuto=el('<label class="row" style="gap:8px;font-weight:700;margin-bottom:6px"><input type="checkbox" style="width:auto" '+(autoLoc?'checked':'')+'><span>Use FPP\'s location automatically</span></label>');
+    f.appendChild(locAuto);
+    const locBox=el('<div id="locBox" '+(autoLoc?'hidden':'')+'></div>');
+    const lat=txt(autoLoc?'':curLoc.lat,'e.g. 40.88371'); const lon=txt(autoLoc?'':curLoc.lon,'e.g. -74.30598');
+    locBox.appendChild(el('<label class="f">Exact latitude</label>')); locBox.appendChild(lat);
+    locBox.appendChild(el('<label class="f">Exact longitude</label>')); locBox.appendChild(lon);
+    f.appendChild(locBox);
+    $('input',locAuto).onchange=e=>{ locBox.hidden=e.target.checked; };
 
     f.appendChild(el('<h3 style="margin:16px 0 4px">Notifications</h3>'));
     const ntfySrv=txt((s.notify&&s.notify.ntfy||{}).server,'https://ntfy.sh');
@@ -430,7 +441,7 @@ if (is_file($root . '/VERSION')) {
     const sv=el('<div style="margin-top:16px"><button class="btn">Save settings</button></div>');
     $('button',sv).onclick=()=>{
       s.scanMs=parseInt(scan.value||'500',10);
-      s.location={lat: lat.value?parseFloat(lat.value):null, lon: lon.value?parseFloat(lon.value):null};
+      s.location = $('input',locAuto).checked ? {lat:null, lon:null} : {lat: lat.value?parseFloat(lat.value):null, lon: lon.value?parseFloat(lon.value):null};
       s.notify={ntfy:{server:ntfySrv.value,topic:ntfyTop.value},pushover:{token:poTok.value,user:poUsr.value}};
       s.mqtt={enabled:$('input',mEn).checked,host:mHost.value,port:parseInt(mPort.value||'1883',10),username:mUser.value,password:mPass.value,baseTopic:mBase.value};
       s.hue={enabled:$('input',hEn).checked,bridgeName:hName.value};

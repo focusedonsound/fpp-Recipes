@@ -80,6 +80,18 @@ def settings():
         return {}
 
 
+def get_setting(key):
+    """Read one FPP setting by name. The bulk /api/settings omits some values
+    (e.g. Latitude/Longitude), but /api/settings/<key> returns {..., "value": X}."""
+    try:
+        d = _get("/api/settings/" + urllib.parse.quote(key), timeout=4)
+        if isinstance(d, dict):
+            return d.get("value")
+        return d
+    except Exception:
+        return None
+
+
 def run_command(command, args=None, multisync=False, hosts=""):
     """Run any named FPP command. This is the workhorse action - it covers
     Start/Stop Playlist, Volume, GPIO, overlays, and everything else FPP knows."""

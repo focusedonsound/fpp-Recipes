@@ -55,7 +55,10 @@ class Engine:
         self._hue_api = None
         self._hue_ssdp = None
 
-        self._resolve_location()
+        # FPP's own saved location (for sunset/sunrise), kept separate from the
+        # user's optional override in settings.location.
+        self.fpp_location = {"lat": None, "lon": None}
+        self._load_fpp_location()
 
     # ---------------------------------------------------------- logging
     def log(self, msg):
@@ -80,6 +83,7 @@ class Engine:
             cfg.setdefault("recipes", [])
             cfg["settings"] = cfgmod._deep_merge(cfgmod.DEFAULT_SETTINGS, cfg.get("settings", {}))
             self.cfg = cfg
+            self._sun_cache = (None, (None, None))   # recompute sun if location override changed
             cfgmod.save_config(cfg)
         self.log(f"config saved ({len(cfg.get('recipes', []))} recipes). "
                  "Note: MQTT/Hue/port changes apply on service restart.")
@@ -119,6 +123,8 @@ class Engine:
                      "connected": bool(self.mqtt and self.mqtt.client)},
             "hue": {"enabled": bool(s.get("hue", {}).get("enabled")),
                     "location": self._hue_ssdp.location() if self._hue_ssdp else None},
+            "fppLocation": self.fpp_location,
+            "effectiveLocation": self._effective_location(),
             "webhookBase": f"/hook/<recipe id>",
         }
 
@@ -192,24 +198,27 @@ class Engine:
         return self._hue_api
 
     # ---------------------------------------------------------- startup
-    def _resolve_location(self):
-        loc = self.settings().get("location", {})
-        if loc.get("lat") is not None and loc.get("lon") is not None:
-            return
+    def _load_fpp_location(self):
         try:
-            s = fpp.settings()
-            lat = s.get("Latitude") or s.get("latitude")
-            lon = s.get("Longitude") or s.get("longitude")
-            if lat and lon:
-                self.cfg["settings"]["location"] = {"lat": float(lat), "lon": float(lon)}
-                self.log(f"location from FPP: {lat}, {lon}")
+            lat = fpp.get_setting("Latitude")
+            lon = fpp.get_setting("Longitude")
+            if lat not in (None, "") and lon not in (None, ""):
+                self.fpp_location = {"lat": float(lat), "lon": float(lon)}
+                self.log(f"FPP location: {lat}, {lon}")
         except Exception:
             pass
+
+    def _effective_location(self):
+        """User override in settings.location wins; otherwise FPP's own location."""
+        loc = self.settings().get("location", {}) or {}
+        if loc.get("lat") is not None and loc.get("lon") is not None:
+            return loc
+        return self.fpp_location
 
     def _sun_for(self, d):
         if self._sun_cache[0] == d:
             return self._sun_cache[1]
-        loc = self.settings().get("location", {})
+        loc = self._effective_location()
         sun = ev.compute_sun(d, loc.get("lat"), loc.get("lon"))
         self._sun_cache = (d, sun)
         return sun
