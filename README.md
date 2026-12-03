@@ -109,48 +109,24 @@ Three plain‑English sections, picked from dropdowns:
 
 ## 🏡 Trigger your show from everyday devices — *no Home Assistant*
 
-```mermaid
-flowchart LR
-    subgraph HOUSE["🏠 Your yard & house"]
-        BTN["🔘 Smart button<br/>(Flic · Shelly)"]
-        PHONE["📱 Phone / NFC tag"]
-        SENSOR["📡 MQTT sensor"]
-        VOICE["🎙️ Alexa / Google"]
-    end
-    subgraph PI["🧠 FPP player"]
-        ENG["Recipes engine<br/>:8941"]
-        FPP["FPP core<br/>:80"]
-    end
-    OUT["📲 Phone · Discord ·<br/>other devices"]
-    BTN -- "webhook URL" --> ENG
-    PHONE -- "webhook URL" --> ENG
-    SENSOR -- "MQTT" --> ENG
-    VOICE -- "Hue emulation" --> ENG
-    ENG -- "REST commands" --> FPP
-    ENG -- "notify · webhook · MQTT out" --> OUT
-```
-
-The trick: most smart‑home gear already knows how to **call a URL** or **speak MQTT**. So two generic inputs cover almost everything — and per device you just follow a **guided card** (in the **Devices** tab), not write code.
+The trick: most smart‑home gear already knows how to **call a URL** or **speak MQTT**. So two generic inputs cover almost everything — and per device you just follow a **guided card** in the **Devices** tab, not write code.
 
 **Tier 1 at launch:**
 
-- 🔘 **Smart buttons** (Flic, Shelly, Amazon, Zigbee) — the most reliable "device around the house".
-- 📱 **Your phone** — an iOS Shortcut, Android Tasker task, or a tap on an **NFC sticker**.
-- 📡 **Local MQTT sensors** (Shelly, Tasmota, ESPHome, Zigbee2MQTT) — fully local, no account.
-- 🎙️ **Voice** (Alexa / Google) — *beta* (see below).
+| Device | Talks to Recipes via | What you do |
+|:--|:--|:--|
+| 🔘 **Smart button** — Flic · Shelly · Amazon · Zigbee | a private **webhook URL** | paste the recipe's URL into the button's app — *the most reliable "device around the house"* |
+| 📱 **Your phone** — iOS Shortcut · Android Tasker · **NFC tag** | a private **webhook URL** | add a "get contents of URL" step, or tap an NFC sticker by the door |
+| 📡 **Local MQTT sensor** — Shelly · Tasmota · ESPHome · Zigbee2MQTT | **MQTT** *(fully local, no account)* | point the recipe at the topic it publishes |
+| 🎙️ **Voice** — Alexa / Google *(beta)* | local **Hue emulation** | say *"Alexa, turn on &lt;name&gt;"* |
 
-Each recipe with a webhook trigger shows its **private URL** right on the card after you save it — paste that into the device/IFTTT/shortcut.
+Each recipe with a webhook trigger shows its **private URL** right on the card after you save it — paste that into the device, IFTTT applet, or phone shortcut. The URL uses an unguessable id.
 
-```mermaid
-sequenceDiagram
-    participant D as 🔘 Button / IFTTT / phone
-    participant R as 🧠 Recipes engine
-    participant F as 🎄 FPP
-    D->>R: GET /hook/&lt;recipe id&gt;
-    R->>R: conditions ok? cooldown ok?
-    R->>F: Start Playlist "Snow"
-    R-->>D: 200 { fired: true }
-```
+**What happens the instant a device triggers it:**
+
+1. The device **calls the recipe's URL** (or sends its MQTT message).
+2. Recipes checks your **conditions** and the **cooldown**.
+3. All clear? It runs your **actions** — *e.g. Start Playlist "Snow"* — on FPP.
 
 ---
 
@@ -173,18 +149,13 @@ It's an **on/off** model, so add **off‑actions** if you want *"turn off ___"* 
 
 One **central brain** — a single always‑on service on your master/player that everything reports into and that can command any Pi.
 
-```mermaid
-flowchart TB
-    UI["🖥️ Recipes UI<br/>(inside FPP · www/index.php)"]
-    ENG["🧠 Engine service · fpp-recipes<br/>scan loop · webhooks · MQTT · Hue"]
-    CAT["🧾 Data-driven catalog<br/>catalog/*.json"]
-    CFG["💾 plugindata/fpp-Recipes/<br/>config · state"]
-    FPP["🎄 FPP REST API"]
-    UI <-->|":8941 JSON API"| ENG
-    ENG --> CAT
-    ENG --> CFG
-    ENG -->|"status · run command"| FPP
-```
+| Piece | Role |
+|:--|:--|
+| 🖥️ **Recipes UI** — `www/index.php`, inside FPP | build & manage recipes; talks to the engine's JSON API on `:8941` |
+| 🧠 **Engine service** — `fpp-recipes` | the always‑on brain: scan loop, inbound webhooks, MQTT, Hue |
+| 🧾 **Catalog** — `catalog/*.json` | the data‑driven list of triggers, conditions, actions & device guides |
+| 💾 **Store** — `plugindata/fpp-Recipes/` | your recipes + run state (survives uninstall) |
+| 🎄 **FPP REST API** | where the engine reads show state and runs your commands |
 
 ```
 engine/recipes_engine.py      main: load, start services, scan loop (~500ms)
