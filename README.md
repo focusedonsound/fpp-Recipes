@@ -31,27 +31,25 @@ Recipes is **free**, runs entirely on your show network, and is the friendly, no
 
 ## 🍳 A recipe at a glance
 
-Every recipe reads like a sentence, top to bottom:
+A recipe isn't a diagram you wire up — it's a **card you read like a sentence**, top to bottom. No canvas, no blocks, no wires to connect. You pick each line from a dropdown, and your recipes stack up like cards in a cookbook:
 
-```mermaid
-flowchart LR
-    A([<b>WHEN</b><br/>a trigger fires]):::when --> B{<b>AND IF</b><br/>conditions<br/>all true?}:::ifc
-    B -- yes --> C[<b>THEN</b><br/>run the actions<br/>in order]:::then
-    B -- no --> X((skip)):::skip
-    classDef when fill:#e6f7f9,stroke:#0e7f8c,color:#0e7f8c;
-    classDef ifc fill:#fff6e9,stroke:#f4a43b,color:#9a6512;
-    classDef then fill:#e9f7ef,stroke:#1e9e63,color:#1e7a4e;
-    classDef skip fill:#f0f0f3,stroke:#9aa0aa,color:#6b7280;
-```
+#### 🍳 &nbsp;Snow machine on a button
 
-<table>
-<tr><td width="90"><b>🎬 Example</b></td><td><b>Button by the mailbox → snow machine</b></td></tr>
-<tr><td><b>WHEN</b></td><td>a webhook is called <i>(your smart button hits a private URL)</i></td></tr>
-<tr><td><b>AND IF</b></td><td>it's after dark</td></tr>
-<tr><td><b>THEN</b></td><td>GPIO 17 ON → wait 10 s → GPIO 17 OFF</td></tr>
-</table>
+|  |  |
+|:--|:--|
+| 🔔 &nbsp;**WHEN** | a webhook is called — *your smart button taps its private URL* |
+| 🌙 &nbsp;**AND IF** | it's after dark |
+| ❄️ &nbsp;**THEN** | turn GPIO 17 **on**  →  wait 10 seconds  →  turn GPIO 17 **off** |
 
-Add **more than one trigger** (any one starts it = **OR**). Add **more than one condition** (all must hold = **AND**). Beginners get boolean logic without ever seeing the words.
+#### 🍪 &nbsp;Lights out at midnight
+
+|  |  |
+|:--|:--|
+| 🕛 &nbsp;**WHEN** | the clock reaches 12:00 AM |
+| 📅 &nbsp;**AND IF** | it's between Nov 25 and Jan 2 *(your season)* |
+| ⏹️ &nbsp;**THEN** | stop the show |
+
+Each line comes from a dropdown. Add **more than one trigger** and any one starts it (**OR**); add **more than one condition** and they all must hold (**AND**) — boolean logic without ever seeing the words.
 
 ---
 
