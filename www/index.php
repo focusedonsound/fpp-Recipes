@@ -94,7 +94,12 @@ if (is_file($root . '/VERSION')) {
 (function(){
   "use strict";
   const W = document.getElementById('rcpWrap');
-  const API = location.protocol + '//' + location.hostname + ':8941';
+  // The browser must stay same-origin: FPP's Content-Security-Policy (connect-src
+  // 'self') blocks fetching the engine's port directly, so UI calls go through a
+  // PHP proxy on FPP's own origin (www/api.php). ENGINE is only for showing the
+  // device-facing webhook URL (devices/IFTTT aren't subject to the page CSP).
+  const PROXY = 'plugin.php?plugin=fpp-Recipes&nopage=1&page=www/api.php&path=';
+  const ENGINE = location.protocol + '//' + location.hostname + ':8941';
   const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   let CAT = null, CFG = null, STATUS = null;
 
@@ -104,14 +109,14 @@ if (is_file($root . '/VERSION')) {
   const uuid = ()=> (crypto.randomUUID ? crypto.randomUUID() : 'r-'+Date.now()+'-'+Math.random().toString(16).slice(2));
 
   async function api(path, opts){
-    const r = await fetch(API+path, Object.assign({cache:'no-store'}, opts||{}));
+    const r = await fetch(PROXY+encodeURIComponent(path), Object.assign({cache:'no-store'}, opts||{}));
     if(!r.ok && r.status!==404) throw new Error('HTTP '+r.status);
     return r.json().catch(()=>({}));
   }
 
   function banner(){
     const b = $('#rcpBanner'); b.innerHTML='';
-    if(!STATUS){ b.appendChild(el('<div class="err">Can\'t reach the Recipes engine at '+esc(API)+'. Is the <code>fpp-recipes</code> service running? Try <code>sudo systemctl restart fpp-recipes</code>.</div>')); }
+    if(!STATUS){ b.appendChild(el('<div class="err">Can\'t reach the Recipes engine. Is the <code>fpp-recipes</code> service running? Try <code>sudo systemctl restart fpp-recipes</code>.</div>')); }
   }
 
   // ---- catalog lookups ----
@@ -154,7 +159,7 @@ if (is_file($root . '/VERSION')) {
         +'<button class="btn danger sm" data-a="del">Delete</button>'
         +'</div></div>'));
       if(hasHook){
-        c.appendChild(el('<div style="margin-top:10px"><div class="muted" style="font-size:12px;font-weight:600">Webhook URL (point your device/IFTTT here):</div><div class="hookurl">'+esc(API)+'/hook/'+esc(r.id)+'</div></div>'));
+        c.appendChild(el('<div style="margin-top:10px"><div class="muted" style="font-size:12px;font-weight:600">Webhook URL (point your device/IFTTT here):</div><div class="hookurl">'+esc(ENGINE)+'/hook/'+esc(r.id)+'</div></div>'));
       }
       $('.sw input',c).onchange = (e)=>{ r.enabled=e.target.checked; save(); };
       $('[data-a="test"]',c).onclick = ()=> api('/api/test/'+encodeURIComponent(r.id),{method:'POST'}).then(()=>toast('Test fired'));
