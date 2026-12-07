@@ -2,6 +2,9 @@
   "id": "gallery-text-me-if-show-stops",
   "name": "Text me if the show stops during show hours",
   "description": "If FPP goes idle between 5pm and 10pm, send a phone notification so you know something's wrong.",
+  "requires": [
+    { "type": "capability", "label": "Phone notifications set up", "note": "configure ntfy or Pushover in Settings", "key": "notify" }
+  ],
   "enabled": true,
   "cooldownSec": 300,
   "triggers": [

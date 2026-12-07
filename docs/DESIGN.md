@@ -78,7 +78,19 @@ A starter recipe in `catalog/recipes/*.json` has `id`, `name`, a short one-line
 `description` (what it does - not how to configure it), `triggers` / `conditions`
 / `actions`, `cooldownSec`, and `exposeVoice`. For anything the user must set up
 before enabling it, use an optional **`setup`** array of short plain-string steps
-- the gallery renders it as a numbered "Before you use it" list. **Do not pack
+- the gallery renders it as a numbered "Before you use it" list.
+
+Declare what a recipe depends on with an optional **`requires`** array; the
+gallery shows each as a colour-coded **"Needs"** pill. Each entry is
+`{ "type", "label", "note"?, "key"? }` where `type` is one of **`plugin`**
+(another FPP plugin), **`capability`** (a Recipes feature to configure, e.g.
+notifications or the Hue bridge), **`trigger`** (an outside event source - a
+button, voice, a CrowdPlay webhook), **`hardware`** (wiring or a device), or
+**`content`** (something the user supplies, e.g. an xLights effect). `label` is
+the short pill text, `note` is a longer tooltip, and `key` is an optional machine
+id (a plugin slug like `fpp-AnnouncementAssistant`, or a capability key) reserved
+for future live "installed / configured?" detection. These same tags are what a
+community recipe index would filter and gate on. **Do not pack
 configuration instructions into `description` as a paragraph.** One action per
 step, in the order the user would do them; put any "works only if..." caveat as
 the last step. (Mirrors how device guides already use a `steps` array.)

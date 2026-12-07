@@ -49,6 +49,13 @@ if (is_file($root . '/VERSION')) {
 #rcpWrap .pill{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#e7f7f9;color:var(--brand) !important}
 #rcpWrap .pill.beta{background:#fff1dd;color:#b26a0b !important}
 #rcpWrap .pill.off{background:#eef0f3;color:var(--muted) !important}
+#rcpWrap .pill.req-plugin{background:#efe7fb;color:#6b3fd0 !important}
+#rcpWrap .pill.req-capability{background:#e3f0ff;color:#1e63c7 !important}
+#rcpWrap .pill.req-trigger{background:#e6f6ea;color:#1a7f37 !important}
+#rcpWrap .pill.req-hardware{background:#eef0f3;color:#51606f !important}
+#rcpWrap .pill.req-content{background:#fde9f1;color:#b02a6b !important}
+#rcpWrap .reqrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:7px 0 2px}
+#rcpWrap .reqrow .reqlbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 #rcpWrap .kw{font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:7px;color:#fff !important;display:inline-block}
 #rcpWrap .kw-when{background:var(--when)} #rcpWrap .kw-if{background:var(--if)} #rcpWrap .kw-then{background:var(--then)}
 #rcpWrap .arrow{color:var(--muted) !important;font-weight:800;margin:0 2px}
@@ -217,6 +224,9 @@ if (is_file($root . '/VERSION')) {
     });
   }
 
+  const REQ_KIND={plugin:'Requires another FPP plugin',capability:'Requires a Recipes feature to be set up',trigger:'Needs an outside event to set it off',hardware:'Needs this wiring or device',content:'Content you supply'};
+  function reqTitle(r){ const base=REQ_KIND[r.type]||'Prerequisite'; return r.note?base+' - '+r.note:base; }
+
   function summarize(r){
     const t=(r.triggers||[]).map(x=>{const c=catOf('triggers',x.type);return c?c.label:x.type;}).join(' or ')||'?';
     const a=(r.actions||[]).map(x=>{const c=catOf('actions',x.type);return c?c.label:x.type;}).join(', ')||'?';
@@ -378,12 +388,15 @@ if (is_file($root . '/VERSION')) {
   // ============================================================ GALLERY
   function renderGallery(){
     const p=$('#tab-gallery'); p.innerHTML='';
-    p.appendChild(el('<p class="muted">Pick a recipe to start from. It\'s copied into <b>My Recipes</b> so you can tweak it.</p>'));
+    p.appendChild(el('<p class="muted">Pick a recipe to start from. It\'s copied into <b>My Recipes</b> so you can tweak it. The <b>Needs</b> tags show what a recipe depends on before it\'ll work.</p>'));
     (CAT.gallery||[]).forEach(g=>{
+      const reqs=(Array.isArray(g.requires)&&g.requires.length)
+        ? '<div class="reqrow"><span class="reqlbl">Needs</span>'+g.requires.map(r=>'<span class="pill req-'+esc(r.type||'hardware')+'" title="'+esc(reqTitle(r))+'">'+esc(r.label||'')+'</span>').join('')+'</div>'
+        : '';
       const setup=(Array.isArray(g.setup)&&g.setup.length)
         ? '<div class="setup-h">Before you use it</div><ol class="steps">'+g.setup.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'
         : '';
-      const c=el('<div class="card"><div class="gtitle">'+esc(g.name)+'</div><div class="muted" style="font-size:13px;margin:3px 0 7px">'+esc(g.description||'')+'</div><div class="summ">'+summarize(g)+'</div>'+setup+'<button class="btn cta">Add to my recipes</button></div>');
+      const c=el('<div class="card"><div class="gtitle">'+esc(g.name)+'</div><div class="muted" style="font-size:13px;margin:3px 0 7px">'+esc(g.description||'')+'</div>'+reqs+'<div class="summ">'+summarize(g)+'</div>'+setup+'<button class="btn cta">Add to my recipes</button></div>');
       $('button',c).onclick=()=>{ const copy=JSON.parse(JSON.stringify(g)); copy.id=uuid(); copy.name=g.name; CFG.recipes=CFG.recipes||[]; CFG.recipes.push(copy); save().then(()=>{showTab('recipes'); toast('Added "'+g.name+'"');}); };
       p.appendChild(c);
     });

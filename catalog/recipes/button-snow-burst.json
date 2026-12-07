@@ -2,6 +2,10 @@
   "id": "gallery-button-snow-burst",
   "name": "Button by the mailbox -> snow machine for 10 seconds",
   "description": "A smart button (via webhook) fires a relay on GPIO 17 for ten seconds. Great first 'device around the house' recipe.",
+  "requires": [
+    { "type": "trigger", "label": "Smart button or webhook", "note": "anything that can call a URL - a Flic/Shelly button, a phone shortcut, a hub" },
+    { "type": "hardware", "label": "GPIO relay (pin 17)", "note": "a relay wired to GPIO 17 to switch the device" }
+  ],
   "enabled": true,
   "cooldownSec": 30,
   "triggers": [

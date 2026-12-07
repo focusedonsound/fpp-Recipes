@@ -2,6 +2,12 @@
   "id": "gallery-frosty-storyteller",
   "name": "Storyteller - a prop breaks away to tell a story",
   "description": "A visitor presses a button on your show website and one prop breaks away from the running show to lip-sync a short pre-recorded story, while the rest of the show keeps playing. The show audio ducks under the narration and comes back up when the story ends.",
+  "requires": [
+    { "type": "plugin", "label": "AnnouncementAssistant", "note": "plays the narration and ducks the show audio", "key": "fpp-AnnouncementAssistant" },
+    { "type": "trigger", "label": "Website button (CrowdPlay)", "note": "a visitor button that calls this recipe's webhook" },
+    { "type": "content", "label": "xLights effect (.eseq)", "note": "the prop's lip-sync, exported from xLights" },
+    { "type": "hardware", "label": "FPP-driven pixels", "note": "the prop must be driven by FPP, not a standalone controller" }
+  ],
   "setup": [
     "In xLights, build a normal sequence using your narration audio as the sequence's audio track, and animate the prop to lip-sync the words. (An effect has no audio of its own - the sequence's audio is just your timing reference for the mouth.)",
     "Right-click the prop's model in the sequencer and choose Export Model, format 'FPP Effects (.eseq)'. Copy the .eseq into FPP's effects folder (/home/fpp/media/effects). Then set the 'Effect Start' action's effect name and Model to match your prop.",

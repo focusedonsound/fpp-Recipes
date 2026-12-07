@@ -2,6 +2,10 @@
   "id": "gallery-voice-finale",
   "name": "\"Alexa, turn on the finale\"",
   "description": "Publishes to Alexa/Google so you can launch your finale playlist by voice. BETA - needs the Hue bridge turned on in Settings.",
+  "requires": [
+    { "type": "capability", "label": "Voice control enabled", "note": "turn on the emulated Hue bridge in Settings", "key": "hue" },
+    { "type": "trigger", "label": "Alexa or Google Home", "note": "an Echo or Google speaker to say the command to" }
+  ],
   "enabled": true,
   "cooldownSec": 0,
   "triggers": [
