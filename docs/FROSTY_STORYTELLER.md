@@ -45,18 +45,28 @@ is a known limitation to confirm on hardware.
 
 ## Owner-supplied inputs (we do not generate content)
 
-1. **The Effect** - in xLights, build Frosty's lip-sync story, then Export the
-   prop's channels as an Effect (`.eseq`). It lands in FPP under
-   `/home/fpp/media/effects/` and shows up in the Effect Start action's `effect`
-   picker (sourced from `api/effects`). Set the `Model` arg to the prop's model
-   name so FPP places the channels correctly.
+1. **The Effect** - an `.eseq` holds **pixel/channel data only; the format has no
+   audio track**, so you author it as a normal sequence and export the prop:
+   - In xLights, build a **normal sequence** with your **narration audio as the
+     sequence's audio track**, and animate the prop to lip-sync the words. The
+     audio here is only your timing reference for the mouth - it does not travel
+     with the effect.
+   - Right-click the prop's model in the sequencer -> **Export Model** -> format
+     **"FPP Effects (`.eseq`)"**. This writes an `.eseq` of just that model's
+     channels.
+   - Copy the `.eseq` into FPP under `/home/fpp/media/effects/`; it then shows up
+     in the Effect Start action's `effect` picker (sourced from `api/effects`).
+     Set the `Model` arg to the prop's model name so FPP places the channels.
    - **Constraint:** the Effect must cover the prop's **entire body for the whole
      story**, or the body reverts to the running show mid-story and looks
      disjointed. The recipe starts the Effect with `loop=true` and cuts it at the
      Wait time, so make the Effect at least as long as the narration.
-2. **The narration** - in AnnouncementAssistant, add a slot pointing at your
-   narration audio file (under `/home/fpp/media/music`), with its own duck %.
-   Set the AA Play action's slot number (0-5) to match.
+2. **The narration** - because the `.eseq` has no sound, the **same narration
+   audio file** is used again, separately, for playback: in AnnouncementAssistant,
+   add a slot pointing at it (under `/home/fpp/media/music`), with its own duck %.
+   Set the AA Play action's slot number (0-5) to match. Author the `.eseq` and the
+   AA clip from the **exact same file** (no differently-trimmed leading silence)
+   so the mouth and the words stay aligned.
 3. **The story length** - set the `wait` action's `ms` to the narration length.
 
 ## Device targeting (the `hosts` / "Controller" split)
