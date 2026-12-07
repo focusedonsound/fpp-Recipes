@@ -98,6 +98,7 @@ if (is_file($root . '/VERSION')) {
 #rcpWrap .hookurl{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#ecfbfd;border:1px solid #bfeef3;color:#0b6b78 !important;border-radius:9px;padding:7px 10px;word-break:break-all}
 #rcpWrap .steps{margin:6px 0 0;padding-left:20px}
 #rcpWrap .steps li{margin:4px 0}
+#rcpWrap .setup-h{font-weight:700;font-size:11.5px;margin:11px 0 1px;color:#0e7f8c;text-transform:uppercase;letter-spacing:.04em}
 
 /* Toggle switch */
 #rcpWrap .sw{position:relative;width:44px;height:25px;flex:0 0 44px}
@@ -379,7 +380,10 @@ if (is_file($root . '/VERSION')) {
     const p=$('#tab-gallery'); p.innerHTML='';
     p.appendChild(el('<p class="muted">Pick a recipe to start from. It\'s copied into <b>My Recipes</b> so you can tweak it.</p>'));
     (CAT.gallery||[]).forEach(g=>{
-      const c=el('<div class="card"><div class="gtitle">'+esc(g.name)+'</div><div class="muted" style="font-size:13px;margin:3px 0 7px">'+esc(g.description||'')+'</div><div class="summ">'+summarize(g)+'</div><button class="btn cta">Add to my recipes</button></div>');
+      const setup=(Array.isArray(g.setup)&&g.setup.length)
+        ? '<div class="setup-h">Before you use it</div><ol class="steps">'+g.setup.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'
+        : '';
+      const c=el('<div class="card"><div class="gtitle">'+esc(g.name)+'</div><div class="muted" style="font-size:13px;margin:3px 0 7px">'+esc(g.description||'')+'</div><div class="summ">'+summarize(g)+'</div>'+setup+'<button class="btn cta">Add to my recipes</button></div>');
       $('button',c).onclick=()=>{ const copy=JSON.parse(JSON.stringify(g)); copy.id=uuid(); copy.name=g.name; CFG.recipes=CFG.recipes||[]; CFG.recipes.push(copy); save().then(()=>{showTab('recipes'); toast('Added "'+g.name+'"');}); };
       p.appendChild(c);
     });
