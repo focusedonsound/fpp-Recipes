@@ -94,11 +94,21 @@ def get_setting(key):
 
 def run_command(command, args=None, multisync=False, hosts=""):
     """Run any named FPP command. This is the workhorse action - it covers
-    Start/Stop Playlist, Volume, GPIO, overlays, and everything else FPP knows."""
+    Start/Stop Playlist, Volume, GPIO, overlays, and everything else FPP knows.
+
+    `hosts` aims a command at specific FPP controllers (name/IP, comma-separated).
+    Targeting a host REQUIRES multisync mode: verified on FPP 10.5, a command
+    posted with multisyncCommand=true + multisyncHosts is relayed to the named
+    box (the API returns "Command Sent"); with multisyncCommand=false the host
+    list is silently ignored and the command runs only locally. So whenever
+    `hosts` is non-blank we force multisync on, even if the caller left the
+    multisync flag off - otherwise the Controller field would no-op.
+    """
+    hosts = (hosts or "").strip()
     body = {
         "command": command,
         "args": args or [],
-        "multisyncCommand": bool(multisync),
-        "multisyncHosts": hosts or "",
+        "multisyncCommand": bool(multisync) or bool(hosts),
+        "multisyncHosts": hosts,
     }
     return _post("/api/command", body)

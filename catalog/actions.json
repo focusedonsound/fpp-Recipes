@@ -8,7 +8,9 @@
     "params": [
       { "key": "command", "label": "FPP command", "type": "fppcommand", "default": "" },
       { "key": "args", "label": "Arguments", "type": "args", "default": [] },
-      { "key": "multisync", "label": "Send to all players (multisync)", "type": "checkbox", "default": false }
+      { "key": "multisync", "label": "Send to all players (multisync)", "type": "checkbox", "default": false },
+      { "key": "hosts", "label": "Controller (optional)", "type": "text", "default": "",
+        "help": "Leave blank to run on this box. To aim a command at the specific FPP controller that drives a prop (e.g. a MultiSync remote), put its name or IP here - the command is sent to that controller. Only works for props whose pixels are driven by an FPP instance." }
     ]
   },
   {
@@ -16,8 +18,7 @@
     "label": "Run an FPP Command Preset",
     "group": "Your show",
     "icon": "play",
-    "beta": true,
-    "help": "Runs one of your saved FPP Command Presets by name. BETA - if a preset doesn't run, use 'Run an FPP command' instead; see docs/BUILD_STATUS.md.",
+    "help": "Runs one of your saved FPP Command Presets by name (FPP's 'Trigger Command Preset', verified on FPP 10.5). If a preset doesn't run, check the name matches exactly, or use 'Run an FPP command' instead.",
     "params": [
       { "key": "name", "label": "Preset name", "type": "text", "default": "" }
     ]

@@ -1,0 +1,20 @@
+{
+  "id": "gallery-frosty-storyteller",
+  "name": "Frosty the Storyteller - a prop breaks away to tell a story",
+  "description": "A visitor presses a button on your show website (via fpp-CrowdPlay, which calls this recipe's webhook). One prop - Frosty - breaks away from the running show to lip-sync a short pre-recorded story while the rest of the show keeps playing. AnnouncementAssistant ducks the show audio under the narration and brings it back up when the story ends. BEFORE YOU USE IT: (1) In xLights, build Frosty's story and Export the prop's channels as an Effect (.eseq); set the Effect Start action's 'effect' and 'Model' args to match. (2) In AnnouncementAssistant, add a slot with your narration audio; set the AA Play action's slot number to match. (3) Set the Wait to your narration's length in milliseconds. (4) If Frosty is driven by a DIFFERENT FPP controller than the one with the speakers, put that controller's name/IP in the Effect actions' Controller field. WORKS ONLY if the prop's pixels are driven by an FPP instance (all-FPP, or FPP sending pixel data to a Falcon). A controller playing its own sequence from its own storage (Falcon standalone / player-from-SD) CANNOT be overridden and this will silently do nothing there. Needs the fpp-AnnouncementAssistant plugin installed on the box with the speakers. See docs/FROSTY_STORYTELLER.md.",
+  "enabled": false,
+  "cooldownSec": 90,
+  "triggers": [
+    { "type": "webhook", "params": {} }
+  ],
+  "conditions": [
+    { "type": "after_dark", "params": {} }
+  ],
+  "actions": [
+    { "type": "fpp_command", "params": { "command": "Announcement Assistant - Play", "args": ["0"], "multisync": false, "hosts": "" } },
+    { "type": "fpp_command", "params": { "command": "Effect Start", "args": ["Frosty_Story", "0", "true", "false", "false", "Frosty"], "multisync": false, "hosts": "" } },
+    { "type": "wait", "params": { "ms": 30000 } },
+    { "type": "fpp_command", "params": { "command": "Effect Stop", "args": ["Frosty_Story"], "multisync": false, "hosts": "" } }
+  ],
+  "exposeVoice": { "enabled": false, "name": "", "offActions": [] }
+}
