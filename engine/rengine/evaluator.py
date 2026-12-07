@@ -305,9 +305,11 @@ class RecipeRunner:
                             p.get("multisync", False), p.get("hosts", ""))
 
         elif t == "fpp_command_preset":
-            # BETA: exact FPP command name for 'run preset' is verified on a live
-            # box; see docs/BUILD_STATUS.md. Generic fpp_command is the safe path.
-            fpp.run_command("Run FPP Command Preset", [p.get("name", "")])
+            # Verified on FPP 10.5 (GET /api/commands): the command is
+            # "Trigger Command Preset" with a single `name` arg. The earlier
+            # "Run FPP Command Preset" name did not exist on the box and silently
+            # did nothing. Generic fpp_command remains the safe fallback.
+            fpp.run_command("Trigger Command Preset", [p.get("name", "")])
 
         elif t == "wait":
             time.sleep(max(0, int(p.get("ms", 0))) / 1000.0)
