@@ -19,9 +19,10 @@ and what's not built yet. This is a runnable foundation, not a finished release.
   are implemented, but **not yet tested against a real Echo/Google device**. Known
   caveat: classic Hue discovery often wants TCP **port 80** (taken by FPP); we
   advertise our own port instead. Disabled by default. This is the #1 test item.
-- **`fpp_command_preset` action**: calls FPP command `"Run FPP Command Preset"` -
-  the exact command name must be confirmed on a live FPP box. The generic
-  `fpp_command` action is the safe path meanwhile.
+- **`fpp_command_preset` action**: now fires FPP's `"Trigger Command Preset"`
+  (arg `name`), verified on FPP 10.5 via `GET /api/commands`. The earlier
+  `"Run FPP Command Preset"` name did not exist and silently no-op'd. The generic
+  `fpp_command` action is still the safe fallback.
 - **MQTT**: logic is complete; needs a live broker + device to confirm end-to-end.
   Requires `paho-mqtt` (installer adds it best-effort).
 
