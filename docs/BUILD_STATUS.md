@@ -34,7 +34,6 @@ and what's not built yet. This is a runnable foundation, not a finished release.
 - Shareable recipe **export/import** file/string.
 - GitHub **issue forms** are shipped (`.github/ISSUE_TEMPLATE/`) but the JSON-entry automation on top is manual for now.
 - Devices Tier 2/3 guided cards; mid-song (Level B) triggers; native remote-Pi GPIO (advanced daemon).
-- An `icon.png` (only `icon.svg` ships; `pluginInfo.json` references a PNG - add before release).
 
 ## How to run / test locally (dev box)
 
