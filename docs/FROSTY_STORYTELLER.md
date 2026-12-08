@@ -69,6 +69,33 @@ is a known limitation to confirm on hardware.
    so the mouth and the words stay aligned.
 3. **The story length** - set the `wait` action's `ms` to the narration length.
 
+### Multiple characters (line-by-line hand-off)
+
+An `.eseq` is a single **contiguous channel block = one model**, so a story that
+passes between several talking props cannot be captured in one Export Model.
+Handle it as **N eseqs bundled into one FPP Command Preset**:
+
+1. In xLights, build the one sequence as normal, animating every character to its
+   own lines against the shared narration track.
+2. **Export Model once per talking prop** -> one `.eseq` each
+   (`Story_Waddles.eseq` on model `Waddles`, `Story_Bruno.eseq` on `Bruno`, ...).
+   Each eseq covers the **whole story** and loops; the running show fills each prop
+   during the lines where it is idle, so the hand-off reads as one performance.
+   (A **Model Group** export does not help - a group only yields a clean eseq if
+   all its props are channel-adjacent, which is fragile; prefer per-model.)
+3. On the box, build an **FPP Command Preset** (Content Setup -> Commands) holding
+   one `Effect Start` per character.
+4. In the recipe, replace the single `Effect Start` action with one
+   **`Trigger Command Preset`** action naming that preset. FPP triggers the whole
+   preset together, so the characters start more tightly in sync than N separate
+   REST calls would, and the recipe stays to a single start action. Stop with an
+   **`Effects Stop`** action (stops all running effects) instead of a per-effect
+   `Effect Stop`.
+
+Audio is unchanged: still **one narration file, fired once** through AA. The N
+eseqs are pixels only. `Trigger Command Preset` is the command we corrected to the
+real FPP 10.5 name (see "Related fix" below), so this path is already wired.
+
 ## Device targeting (the `hosts` / "Controller" split)
 
 - The **audio** action (AA Play) runs on the box with the **speakers** - usually
