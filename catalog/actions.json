@@ -8,7 +8,7 @@
     "params": [
       { "key": "command", "label": "FPP command", "type": "fppcommand", "default": "" },
       { "key": "args", "label": "Arguments", "type": "args", "default": [] },
-      { "key": "multisync", "label": "Send to all players (multisync)", "type": "checkbox", "default": false },
+      { "key": "multisync", "label": "Send to all players/remotes (multisync)", "type": "checkbox", "default": false },
       { "key": "hosts", "label": "Controller (optional)", "type": "text", "default": "",
         "help": "Leave blank to run on this box. To aim a command at the specific FPP controller that drives a prop (e.g. a MultiSync remote), put its name or IP here - the command is sent to that controller. Only works for props whose pixels are driven by an FPP instance." }
     ]

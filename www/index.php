@@ -75,7 +75,7 @@ if (is_file($root . '/VERSION')) {
 /* Inputs */
 #rcpWrap label.f{display:block;font-weight:700;font-size:12.5px;margin:12px 0 4px;color:var(--ink) !important}
 #rcpWrap input,#rcpWrap select,#rcpWrap textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;font-family:inherit;background:#fff !important;color:var(--ink) !important}
-#rcpWrap input[type=checkbox]{width:auto !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;height:16px;min-height:16px;accent-color:var(--accent);cursor:pointer}
+#rcpWrap input[type=checkbox]{appearance:auto !important;-webkit-appearance:checkbox !important;width:18px !important;min-width:18px !important;height:18px !important;min-height:18px !important;flex:0 0 auto !important;padding:0 !important;margin:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;opacity:1 !important;position:static !important;accent-color:var(--accent);cursor:pointer}
 #rcpWrap .block.dragging{opacity:.5}
 #rcpWrap .block.dragover{outline:2px dashed var(--accent);outline-offset:2px}
 #rcpWrap .grip{cursor:grab;user-select:none;color:var(--muted);font-size:15px;padding:0 6px 0 0;line-height:1}
