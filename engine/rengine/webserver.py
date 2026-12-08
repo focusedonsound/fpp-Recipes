@@ -66,6 +66,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, e.get_status())
         if p == "/api/fppcommands":
             return self._send(200, e.fpp_commands())
+        if p == "/api/presets":
+            return self._send(200, e.preset_names())
         if p.startswith("/hook/"):
             rid = p[len("/hook/"):]
             fired = e.fire_hook(rid)
@@ -87,7 +89,15 @@ class Handler(BaseHTTPRequestHandler):
                 cfg = json.loads(body or "{}")
             except Exception as ex:
                 return self._send(400, {"error": f"bad json: {ex}"})
-            e.save_config(cfg)
+            try:
+                e.save_config(cfg)
+            except PermissionError as ex:
+                return self._send(500, {"error":
+                    f"Cannot write the config file (permission denied): {ex}. "
+                    "Fix on the box: sudo chown -R fpp:fpp "
+                    "/home/fpp/media/plugindata/fpp-Recipes"})
+            except Exception as ex:
+                return self._send(500, {"error": f"Save failed: {ex}"})
             return self._send(200, {"ok": True})
         if p.startswith("/api/test/"):
             rid = p[len("/api/test/"):]

@@ -103,6 +103,17 @@ class Engine:
     def fpp_commands(self):
         return fpp.list_commands()
 
+    def preset_names(self):
+        """Names of FPP Command Presets on this box, for the UI preset picker."""
+        data = fpp.list_presets() or {}
+        out = []
+        if isinstance(data, dict):
+            for p in data.get("commandPresets", []):
+                nm = (p or {}).get("name")
+                if nm:
+                    out.append(nm)
+        return sorted(out)
+
     def get_status(self):
         rs = []
         for r in self.recipes():

@@ -75,6 +75,11 @@ if (is_file($root . '/VERSION')) {
 /* Inputs */
 #rcpWrap label.f{display:block;font-weight:700;font-size:12.5px;margin:12px 0 4px;color:var(--ink) !important}
 #rcpWrap input,#rcpWrap select,#rcpWrap textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;font-family:inherit;background:#fff !important;color:var(--ink) !important}
+#rcpWrap input[type=checkbox]{width:auto !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;height:16px;min-height:16px;accent-color:var(--accent);cursor:pointer}
+#rcpWrap .block.dragging{opacity:.5}
+#rcpWrap .block.dragover{outline:2px dashed var(--accent);outline-offset:2px}
+#rcpWrap .grip{cursor:grab;user-select:none;color:var(--muted);font-size:15px;padding:0 6px 0 0;line-height:1}
+#rcpWrap .grip:active{cursor:grabbing}
 #rcpWrap input:focus,#rcpWrap select:focus,#rcpWrap textarea:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(21,198,218,.18)}
 #rcpWrap textarea{min-height:64px}
 #rcpWrap .inline input,#rcpWrap .inline select{width:auto}
@@ -299,8 +304,18 @@ if (is_file($root . '/VERSION')) {
   function itemBlock(kind,item,idx){
     const c = catOf(kind,item.type)||{type:item.type,label:item.type,params:[]};
     const b = el('<div class="block"></div>');
-    b.appendChild(el('<div class="bhead"><div><b>'+esc(c.label)+'</b>'+(c.beta?' <span class="pill beta">beta</span>':'')+(c.help?'<div class="muted" style="font-size:12px">'+esc(c.help)+'</div>':'')+'</div><button class="btn danger sm" data-x>Remove</button></div>'));
+    b.appendChild(el('<div class="bhead"><div class="row" style="gap:6px;align-items:center"><span class="grip" title="Drag to reorder">&#9776;</span><div><b>'+esc(c.label)+'</b>'+(c.beta?' <span class="pill beta">beta</span>':'')+(c.help?'<div class="muted" style="font-size:12px">'+esc(c.help)+'</div>':'')+'</div></div><button class="btn danger sm" data-x>Remove</button></div>'));
     $('[data-x]',b).onclick=()=>{ EDIT[kind].splice(idx,1); drawEditor(); };
+    // drag to reorder - only the grip arms dragging, so text fields stay selectable
+    const grip=$('.grip',b);
+    const clearDrag=()=>{ b.setAttribute('draggable','false'); b.classList.remove('dragging'); };
+    grip.addEventListener('mousedown',()=> b.setAttribute('draggable','true'));
+    grip.addEventListener('mouseup',clearDrag);
+    b.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',String(idx)); e.dataTransfer.effectAllowed='move'; b.classList.add('dragging'); });
+    b.addEventListener('dragend',clearDrag);
+    b.addEventListener('dragover',e=>{ e.preventDefault(); e.dataTransfer.dropEffect='move'; b.classList.add('dragover'); });
+    b.addEventListener('dragleave',()=> b.classList.remove('dragover'));
+    b.addEventListener('drop',e=>{ e.preventDefault(); b.classList.remove('dragover'); const from=parseInt(e.dataTransfer.getData('text/plain'),10), to=idx; if(isNaN(from)||from===to) return; const arr=EDIT[kind]; const [m]=arr.splice(from,1); arr.splice(to,0,m); drawEditor(); });
     const fields = el('<div></div>');
     (c.params||[]).forEach(f=>{
       if(f.showIf){ for(const k in f.showIf){ if((item.params||{})[k]!==f.showIf[k]) return; } }
@@ -317,12 +332,17 @@ if (is_file($root . '/VERSION')) {
     if(f.type!=='checkbox') wrap.appendChild(el('<label class="f">'+esc(f.label)+'</label>'));
     let inp;
     const v = paramsObj[f.key];
-    if(f.type==='select' || f.type==='fppcommand'){
+    if(f.type==='select' || f.type==='fppcommand' || f.type==='fpppreset'){
       inp = el('<select></select>');
       if(f.type==='fppcommand'){
         inp.appendChild(el('<option value="">-- pick an FPP command --</option>'));
         (window.__fppcmds||[]).forEach(nm=> inp.appendChild(el('<option '+(nm===v?'selected':'')+'>'+esc(nm)+'</option>')));
         if(v && !(window.__fppcmds||[]).includes(v)) inp.appendChild(el('<option selected>'+esc(v)+'</option>'));
+      } else if(f.type==='fpppreset'){
+        const presets=window.__fpppresets||[];
+        inp.appendChild(el('<option value="">'+(presets.length?'-- pick a command preset --':'(no command presets found on this box)')+'</option>'));
+        presets.forEach(nm=> inp.appendChild(el('<option '+(nm===v?'selected':'')+'>'+esc(nm)+'</option>')));
+        if(v && !presets.includes(v)) inp.appendChild(el('<option selected>'+esc(v)+'</option>'));
       } else {
         (f.options||[]).forEach(o=> inp.appendChild(el('<option value="'+esc(o.v)+'" '+(o.v===v?'selected':'')+'>'+esc(o.t)+'</option>')));
       }
@@ -495,6 +515,7 @@ if (is_file($root . '/VERSION')) {
       CFG = await api('/api/config');
       STATUS = await api('/api/status');
       try{ const cmds=await api('/api/fppcommands'); window.__fppcmds=(Array.isArray(cmds)?cmds:[]).map(c=> typeof c==='string'?c:(c.name||c.command||'')).filter(Boolean).sort(); }catch(e){ window.__fppcmds=[]; }
+      try{ const pr=await api('/api/presets'); window.__fpppresets=(Array.isArray(pr)?pr:[]).map(x=> typeof x==='string'?x:(x&&x.name||'')).filter(Boolean); }catch(e){ window.__fpppresets=[]; }
     }catch(e){ STATUS=null; }
     banner();
     if(CAT&&CFG){ renderRecipes(); renderGallery(); renderDevices(); renderSettings(); }

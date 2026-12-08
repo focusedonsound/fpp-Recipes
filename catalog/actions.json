@@ -20,7 +20,7 @@
     "icon": "play",
     "help": "Runs one of your saved FPP Command Presets by name (FPP's 'Trigger Command Preset', verified on FPP 10.5). If a preset doesn't run, check the name matches exactly, or use 'Run an FPP command' instead.",
     "params": [
-      { "key": "name", "label": "Preset name", "type": "text", "default": "" }
+      { "key": "name", "label": "Preset name", "type": "fpppreset", "default": "" }
     ]
   },
   {

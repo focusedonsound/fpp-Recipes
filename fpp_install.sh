@@ -43,6 +43,11 @@ JSON
   log "Seeded default config at ${CFG_FILE}"
 fi
 
+# The engine runs as the 'fpp' user, but install hooks run as root - so a
+# freshly created config dir/file would be root-owned and the engine could not
+# write it (save -> PermissionError -> HTTP 500). Hand the data dir to fpp.
+chown -R fpp:fpp "$CFG_DIR" 2>/dev/null || true
+
 # Make the engine + scripts executable.
 chmod +x "${PLUGIN_DIR}/engine/recipes_engine.py" 2>/dev/null || true
 chmod +x "${PLUGIN_DIR}/fpp_uninstall.sh" 2>/dev/null || true
