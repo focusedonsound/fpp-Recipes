@@ -445,6 +445,9 @@ if (is_file($root . '/VERSION')) {
     f.appendChild(el('<h3 style="margin:0 0 4px">General</h3>'));
     const scan=num(s.scanMs); addF('Scan interval (ms) - how often FPP state is checked',scan);
     f.appendChild(el('<div class="muted" style="font-size:12px;margin-top:4px">API + webhook port: <b>'+(s.apiPort||8941)+'</b> (change in config.json)</div>'));
+    const cpEn=el('<label class="row" style="gap:8px;font-weight:600;margin-top:10px"><input type="checkbox" style="width:auto" '+((s.autoPreset!==false)?'checked':'')+'><span>Auto-create a CrowdPlay command preset for each webhook recipe</span></label>');
+    f.appendChild(cpEn);
+    f.appendChild(el('<div class="muted" style="font-size:12px;margin-top:2px">Makes a <b>Recipe: &lt;name&gt;</b> preset that calls the recipe\'s webhook, so you can expose it in CrowdPlay without building a URL command. Only presets Recipes made are touched.</div>'));
     const fppLoc=(STATUS&&STATUS.fppLocation)||{};
     const curLoc=s.location||{}; const autoLoc=(curLoc.lat==null||curLoc.lon==null);
     f.appendChild(el('<h3 style="margin:16px 0 4px">Location <span class="muted" style="font-weight:600;font-size:12px">(for sunset/sunrise triggers)</span></h3>'));
@@ -478,6 +481,7 @@ if (is_file($root . '/VERSION')) {
     const sv=el('<div style="margin-top:16px"><button class="btn">Save settings</button></div>');
     $('button',sv).onclick=()=>{
       s.scanMs=parseInt(scan.value||'500',10);
+      s.autoPreset=$('input',cpEn).checked;
       s.location = $('input',locAuto).checked ? {lat:null, lon:null} : {lat: lat.value?parseFloat(lat.value):null, lon: lon.value?parseFloat(lon.value):null};
       s.notify={ntfy:{server:ntfySrv.value,topic:ntfyTop.value},pushover:{token:poTok.value,user:poUsr.value}};
       s.mqtt={enabled:$('input',mEn).checked,host:mHost.value,port:parseInt(mPort.value||'1883',10),username:mUser.value,password:mPass.value,baseTopic:mBase.value};

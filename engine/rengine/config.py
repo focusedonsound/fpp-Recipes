@@ -24,6 +24,11 @@ DEFAULT_SETTINGS = {
     "apiHost": "0.0.0.0",   # API + webhook bind. LAN-wide so devices/hubs can reach it.
     "apiPort": 8941,
     "webhookEnabled": True,
+    # Auto-create/maintain an FPP Command Preset ("Recipe: <name>") for each
+    # enabled webhook recipe, so CrowdPlay can expose it without hand-building a
+    # URL command. Only presets Recipes created (tagged in their description) are
+    # ever touched.
+    "autoPreset": True,
     "mqtt": {
         "enabled": False,
         "host": "", "port": 1883,

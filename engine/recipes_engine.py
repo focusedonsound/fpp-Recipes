@@ -87,6 +87,64 @@ class Engine:
             cfgmod.save_config(cfg)
         self.log(f"config saved ({len(cfg.get('recipes', []))} recipes). "
                  "Note: MQTT/Hue/port changes apply on service restart.")
+        # Outside the lock (uses locked accessors). Best-effort: never raises.
+        self._sync_crowdplay_presets()
+
+    # Presets we create carry this tag in their description so we only ever
+    # touch our own - the user's hand-built presets are never modified.
+    _PRESET_TAG = "fpp-Recipes:auto:"
+
+    def _sync_crowdplay_presets(self):
+        """Keep one FPP Command Preset per enabled webhook recipe, named
+        'Recipe: <name>', that calls the recipe's hook URL. CrowdPlay can then
+        expose it with no hand-built URL command. Best-effort; never raises."""
+        try:
+            if not self.settings().get("autoPreset", True):
+                return
+            port = int(self.settings().get("apiPort", 8941) or 8941)
+            data = fpp.list_presets() or {}
+            cmds = data.get("commands")
+            if not isinstance(cmds, list):
+                cmds = []
+
+            desired = {}   # recipe id -> preset dict
+            for r in self.recipes():
+                rid = r.get("id", "")
+                if not rid or r.get("enabled", True) is False:
+                    continue
+                if not any(t.get("type") == "webhook" for t in r.get("triggers", [])):
+                    continue
+                desired[rid] = {
+                    "name": ("Recipe: " + (r.get("name") or rid))[:100],
+                    "command": "URL",
+                    "args": [f"http://127.0.0.1:{port}/hook/{rid}", "GET", ""],
+                    "multisyncCommand": False,
+                    "multisyncHosts": "",
+                    "description": self._PRESET_TAG + rid,
+                }
+
+            out, seen = [], set()
+            for c in cmds:
+                desc = ((c or {}).get("description") or "")
+                if desc.startswith(self._PRESET_TAG):
+                    rid = desc[len(self._PRESET_TAG):].strip()
+                    if rid in desired and rid not in seen:
+                        out.append(desired[rid])   # refresh ours (name/url may have changed)
+                        seen.add(rid)
+                    # orphaned or duplicate managed preset -> drop it
+                else:
+                    out.append(c)                  # leave the user's presets untouched
+            for rid, p in desired.items():
+                if rid not in seen:
+                    out.append(p)
+                    seen.add(rid)
+
+            if out != cmds:
+                data["commands"] = out
+                fpp.write_presets(data)
+                self.log(f"CrowdPlay presets synced ({len(desired)} recipe button(s)).")
+        except Exception as ex:
+            self.log(f"CrowdPlay preset sync skipped: {ex}")
 
     def settings(self):
         with self._lock:
@@ -104,11 +162,12 @@ class Engine:
         return fpp.list_commands()
 
     def preset_names(self):
-        """Names of FPP Command Presets on this box, for the UI preset picker."""
+        """Names of FPP Command Presets on this box, for the UI preset picker.
+        FPP stores them under the top-level "commands" key."""
         data = fpp.list_presets() or {}
         out = []
         if isinstance(data, dict):
-            for p in data.get("commandPresets", []):
+            for p in data.get("commands", []):
                 nm = (p or {}).get("name")
                 if nm:
                     out.append(nm)

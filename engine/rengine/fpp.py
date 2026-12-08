@@ -73,6 +73,12 @@ def list_presets():
         return {}
 
 
+def write_presets(data):
+    """Overwrite FPP's command-preset file. FPP picks presets up immediately
+    (Trigger Command Preset works with no restart - verified on FPP 10.5)."""
+    return _post("/api/configfile/commandPresets.json", data, timeout=6)
+
+
 def settings():
     try:
         return _get("/api/settings", timeout=4)
